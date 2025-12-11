@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Página Hola Mapa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Hoja de estilo de Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        /* Tamaño del contenedor del mapa */
+        #map {
+            width: 800px;
+            height: 500px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Título principal -->
+    <h1>Hola mapa</h1>
+
+    <!-- Contenedor donde se renderiza el mapa -->
+    <div id="map"></div>
+
+    <!-- Librería Leaflet -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        // Inicializa el mapa en el div 'map' con centro en la CDMX
+        var map = L.map('map').setView([19.4326, -99.1332], 13);
+
+        // Agregar la capa base de OpenStreetMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Primer marcador en el centro de la CDMX
+        L.marker([19.4326, -99.1332])
+            .addTo(map)
+            .bindPopup('Centro de la CDMX')
+            .openPopup();
+
+        // Segundo marcador: Coyoacán
+        L.marker([19.3467, -99.1617])
+            .addTo(map)
+            .bindPopup('Coyoacán');
+
+        // Capa vacía para las alcaldías
+        var alcaldiaLayer = L.geoJSON(null, {
+            style: {
+                color: 'blue',
+                weight: 2,
+                fillOpacity: 0.1
+            },
+            onEachFeature: function (feature, layer) {
+                if (feature.properties && feature.properties.NOMGEO) {
+                    layer.bindPopup('Alcaldía: ' + feature.properties.NOMGEO);
+                }
+            }
+        });
+
+        // Cargar archivo GeoJSON (debe estar en la misma carpeta o ajustar ruta)
+        fetch('alcaldias.geojson')
+            .then(response => response.json())
+            .then(data => {
+                alcaldiaLayer.addData(data);
+            });
+
+        // Control de capas
+        var overlayMaps = {
+            "Alcaldías CDMX": alcaldiaLayer
+        };
+
+        L.control.layers(null, overlayMaps).addTo(map);
+    </script>
+
+</body>
+</html>
+
+
